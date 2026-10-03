@@ -17,6 +17,7 @@ class PrescriptionItem extends Model
         'dosage_schedule',
         'instructions',
         'duration_days',
+        'explanation',
     ];
     protected $casts = [
         'dosage_schedule' => 'array', // Automatically casts JSON string to PHP array
