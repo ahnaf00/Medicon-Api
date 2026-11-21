@@ -10,18 +10,18 @@ use Illuminate\Support\Collection;
  * Ranks verified doctors of one specialty for symptom search.
  *
  * Score (0–1) =
- *   0.35 × how soon the next free slot is (the signal patients actually feel)
- *   0.25 × rating out of 5
- *   0.20 × completed consultations (log-scaled, saturates at ~100)
- *   0.20 × experience (saturates at 30 years)
+ *   0.46 × how soon the next free slot is (the signal patients actually feel)
+ *   0.27 × completed consultations (log-scaled, saturates at ~100)
+ *   0.27 × experience (saturates at 30 years)
+ * Rating is deliberately not used: there is no review system, so the stored
+ * value is a constant default. Re-add it once real patient reviews exist.
  * Ties break on doctor id so the order is stable.
  */
 class DoctorRankingService
 {
-    private const WEIGHT_AVAILABILITY = 0.35;
-    private const WEIGHT_RATING = 0.25;
-    private const WEIGHT_CONSULTATIONS = 0.20;
-    private const WEIGHT_EXPERIENCE = 0.20;
+    private const WEIGHT_AVAILABILITY = 0.46;
+    private const WEIGHT_CONSULTATIONS = 0.27;
+    private const WEIGHT_EXPERIENCE = 0.27;
 
     private const LOOKAHEAD_DAYS = 14;
 
@@ -83,12 +83,10 @@ class DoctorRankingService
             $availability = 1 / (1 + $hours / 24);
         }
 
-        $rating = min(max((float) $doctor->rating, 0), 5) / 5;
         $consultations = min(1, log(1 + (int) $doctor->completed_consultations_count) / log(101));
         $experience = min(max((int) $doctor->experience_years, 0), 30) / 30;
 
         return self::WEIGHT_AVAILABILITY * $availability
-            + self::WEIGHT_RATING * $rating
             + self::WEIGHT_CONSULTATIONS * $consultations
             + self::WEIGHT_EXPERIENCE * $experience;
     }
