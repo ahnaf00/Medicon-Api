@@ -2,7 +2,7 @@
 
 # MediCon API
 
-**A telemedicine backend for Bangladesh, from finding a doctor to reading a doctor's published summary.**
+**Telemedicine for Bangladesh, from appointment booking to doctor-reviewed follow-up.**
 
 ![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![PHP 8.5](https://img.shields.io/badge/PHP-8.5-565A91?logo=php&logoColor=white)
@@ -11,15 +11,15 @@
 ![Pest 5](https://img.shields.io/badge/Pest-5-8B5CF6)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-[Flutter app](https://github.com/ahnaf00/Medicon-Frontend-Flutter) · [API reference](docs/frontend/api.md) · [Run locally](#run-the-api-for-flutter) · [Architecture](#architecture) · [Tests](#testing)
+[Flutter app](https://github.com/ahnaf00/Medicon-Frontend-Flutter) · [API reference](https://github.com/ahnaf00/Medicon-Api/blob/flutter-frontend/docs/frontend/api.md) · [Run locally](#run-the-api-for-flutter) · [Architecture](#architecture) · [Tests](#testing)
 
 </div>
 
 ---
 
-A patient in Dhaka books a 9:00 AM video visit. Another patient selects the same slot a moment later. The doctor starts the call, one participant declines recording, and the doctor writes a summary by hand. What should each person see?
+Two patients in Dhaka select the same 9:00 AM appointment. MediCon checks the slot again inside the booking transaction. The first patient gets the visit. The second gets a conflict message and can pick another time.
 
-MediCon handles those decisions in Laravel. The second booking gets a fresh availability check, the call can proceed without recording, and the patient sees the doctor's summary only after publication.
+The same Laravel API manages the video call, prescriptions and follow-up. Either participant can decline recording and still join. The doctor can write notes manually, and the patient sees the summary only after publication.
 
 ## The app in action
 
@@ -104,21 +104,23 @@ Patients can move or cancel a visit while **more than 60 minutes** remain. Docto
 
 ### Quick start with Docker Compose
 
-From the directory containing [compose.yaml](compose.yaml), with port 8000 free, run the following commands. Wait for Laravel to start before making the first request.
+The [Compose setup](https://github.com/ahnaf00/Medicon-Api/blob/flutter-frontend/compose.yaml), video visit filter and API reference live on the [`flutter-frontend` branch](https://github.com/ahnaf00/Medicon-Api/tree/flutter-frontend). For a fresh checkout, run the commands below with port 8000 free. To run directly from `main`, use the PHP and SQLite instructions below.
 
 ```sh
+git clone --branch flutter-frontend https://github.com/ahnaf00/Medicon-Api.git
+cd Medicon-Api
 docker compose up -d --build
 docker compose logs -f api
 ```
 
-Press Ctrl+C to leave the log view. The container keeps running.
+Once Laravel starts, press Ctrl+C to leave the log view. The container keeps running.
 
 ```sh
 curl -fsS http://127.0.0.1:8000/up
 curl -fsS http://127.0.0.1:8000/api/v1/doctors
 ```
 
-The [startup script](docker/start.sh) creates the application key, migrates SQLite and seeds a fresh database. It also runs the API, queue worker and scheduler. `docker compose down` stops the service and preserves the named volume with the database, key and uploads. Rebuild after source changes.
+The [startup script](https://github.com/ahnaf00/Medicon-Api/blob/flutter-frontend/docker/start.sh) creates the application key, migrates SQLite and seeds a fresh database. It also runs the API, queue worker and scheduler. `docker compose down` stops the service and preserves the named volume with the database, key and uploads. Rebuild after source changes.
 
 | Demo account | Mobile number | What to try |
 | --- | --- | --- |
@@ -185,7 +187,7 @@ For a USB phone, use `flutter run --dart-define=API_URL=http://127.0.0.1:8000/ap
 
 ## Try the API
 
-The [v1 reference](docs/frontend/api.md) covers **106 client operations** and **2 internal transcriber operations**. Protected routes accept a Sanctum bearer token. This example uses Bash, curl and jq to sign in as the demo patient, list their upcoming video visits and revoke the token.
+The [v1 reference](https://github.com/ahnaf00/Medicon-Api/blob/flutter-frontend/docs/frontend/api.md) covers **106 client operations** and **2 internal transcriber operations**. Protected routes accept a Sanctum bearer token. This example uses Bash, curl and jq to sign in as the demo patient, list their upcoming visits and revoke the token.
 
 ```bash
 api=http://127.0.0.1:8000/api/v1
@@ -198,7 +200,7 @@ token=$(curl -fsS "$api/auth/verify-otp" \
   -H 'Accept: application/json' -H 'Content-Type: application/json' \
   -d '{"phone":"01811000001","otp":"123456"}' | jq -er '.access_token')
 
-curl -fsS "$api/appointments?when=upcoming&format=video" \
+curl -fsS "$api/appointments?when=upcoming" \
   -H 'Accept: application/json' -H "Authorization: Bearer $token" \
   | jq '.data[] | {id, datetime, format, status}'
 
@@ -209,12 +211,13 @@ unset token
 
 ### From booking to follow-up
 
-All paths below are relative to `/api/v1`. The [request and response examples](docs/frontend/fixtures.json) include a successful booking, a slot conflict and a summary before and after publication.
+All paths below are relative to `/api/v1`. The [request and response examples](https://github.com/ahnaf00/Medicon-Api/blob/flutter-frontend/docs/frontend/fixtures.json) include a successful booking, a slot conflict and a summary before and after publication.
 
 | Step | Endpoint | What matters |
 | --- | --- | --- |
 | Find an opening | `GET /doctors/{id}/slots?date=YYYY-MM-DD` | The date is a clinic calendar day. Only offer available future slots. |
 | Book | `POST /appointments` | Send `doctor_user_id`, `appointment_datetime` and `format` (`video` or `in_person`). Refresh availability if the slot is taken. |
+| Choose recording consent | `POST /appointments/{id}/call/consent` | Each participant sends their own boolean choice before joining and can change it later. |
 | Join a call | `POST /appointments/{id}/call/token` | The doctor's first token starts the visit. An early patient request returns `409`. |
 | End the call | `POST /appointments/{id}/call/end` | The assigned doctor completes the visit and closes the room. |
 | Share notes | `PUT /consultations/{id}/summary` | The doctor saves a draft, then sends the full note with `publish: true` after completion. |
@@ -270,7 +273,10 @@ OTP_DEMO_MODE=true DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test --
 php artisan route:list --path=api/v1
 ```
 
-**Verified on SQLite** · 576 passed · 3 MySQL-only tests skipped · 2,171 assertions
+| SQLite test run | Passed | Assertions | MySQL-only tests skipped |
+| --- | ---: | ---: | ---: |
+| `main` | 575 | 2,165 | 3 |
+| `flutter-frontend` | 576 | 2,171 | 3 |
 
 | What to review | Executable examples |
 | --- | --- |
@@ -284,7 +290,7 @@ php artisan route:list --path=api/v1
 ## Scope and limitations
 
 - **Clinical review.** The doctor controls publication. Symptom matching, report analysis and draft summaries require human review. The allergy check compares names and does not cover drug classes.
-- **Deployment.** The Compose configuration is a local demo. Real deployment needs SMS delivery, HTTPS and WSS, and a review of account suspension, response fields and data retention. See the [backend review](docs/frontend/README.md#backend-work-to-prioritize).
+- **Deployment.** The Compose configuration is a local demo. Real deployment needs SMS delivery, HTTPS and WSS, and a review of account suspension, response fields and data retention. See the [backend review](https://github.com/ahnaf00/Medicon-Api/blob/flutter-frontend/docs/frontend/README.md#backend-work-to-prioritize).
 - **External services.** The PHP test results do not establish live media connectivity or provider availability. Verify calls, consent withdrawal and transcription with two clients before relying on them.
 
 ## Repository guide
@@ -295,7 +301,7 @@ php artisan route:list --path=api/v1
 | [app/Policies](app/Policies) | Participant, owner and publication checks |
 | [app/Services](app/Services) | Scheduling, doctor ranking, prescriptions and consultation logic |
 | [database](database) | Schema, factories and demo data |
-| [docs/frontend](docs/frontend/README.md) | API contracts, [screen workflows](docs/frontend/workflows.md) and fixtures |
+| [docs/frontend](https://github.com/ahnaf00/Medicon-Api/blob/flutter-frontend/docs/frontend/README.md) | API contracts, [screen workflows](https://github.com/ahnaf00/Medicon-Api/blob/flutter-frontend/docs/frontend/workflows.md) and fixtures |
 | [tools/transcriber](tools/transcriber/README.md) | Recording, upload retries and agent tests |
 
 ---
