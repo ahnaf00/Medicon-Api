@@ -29,12 +29,13 @@ class AppointmentController extends Controller
      * - `when=past`: everything else, newest first.
      * - no `when`: all visits, newest first.
      * - `from` / `to` (ISO-8601 instants): only visits starting in [from, to), soonest first.
-     * - `status`, `patient_user_id`: narrow further. Ownership scoping always applies.
+     * - `status`, `format`, `patient_user_id`: narrow further. Ownership scoping always applies.
      */
     public function index(Request $request):AnonymousResourceCollection
     {
         $request->validate([
             'when' => ['nullable', 'in:upcoming,past'],
+            'format' => ['nullable', 'in:video,in_person'],
             'status' => ['nullable', 'in:scheduled,in_progress,completed,cancelled,no_show,expired'],
             'patient_user_id' => ['nullable', 'integer'],
             'from' => ['nullable', 'date', 'required_with:to'],
@@ -46,6 +47,7 @@ class AppointmentController extends Controller
             ->with(['doctor.doctorProfile', 'patient.patientProfile'])
             ->when($request->when === 'upcoming', fn ($q) => $q->whereIn('status', self::OPEN_STATUSES))
             ->when($request->when === 'past', fn ($q) => $q->whereNotIn('status', self::OPEN_STATUSES))
+            ->when($request->input('format'), fn ($q, $format) => $q->where('format', $format))
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->patient_user_id, fn ($q, $id) => $q->where('patient_user_id', $id))
             ->when($request->from, fn ($q) => $q

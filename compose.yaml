@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_ENV: local
+      APP_URL: http://10.0.2.2:8000
+      DB_QUEUE_RETRY_AFTER: 900
+      OTP_DEMO_MODE: "true"
+      LOG_CHANNEL: stderr
+    volumes:
+      - data:/app/storage
+
+volumes:
+  data:
+

@@ -7,6 +7,24 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Run the API for Flutter
+
+From this directory, run `docker compose up -d --build`. Check
+[health](http://127.0.0.1:8000/up) or use `docker compose logs -f api`.
+Stop it with `docker compose down`. The named volume keeps the SQLite
+database, application key and uploads between runs. Rebuild after code changes.
+
+Use `flutter run` in `../Medicon-Mobile` on an Android emulator. Its default
+URL is `http://10.0.2.2:8000/api/v1`. The host port listens only on loopback.
+For a USB-connected Android phone, run `adb reverse tcp:8000 tcp:8000`,
+set APP_URL in compose.yaml to `http://127.0.0.1:8000`, recreate the service
+and use `flutter run --dart-define=API_URL=http://127.0.0.1:8000/api/v1`.
+
+First startup seeds a patient `01811000001`, doctor `01711000001` and
+administrator `01911000001`. The local demo code is `123456`. Use only
+synthetic data and keep the demo private. The container runs Laravel, the
+queue worker and scheduler. Video and AI services require separate setup.
+
 ## Running video consultations locally
 
 The in-app video consultation (Phase 6) runs entirely on one Windows PC on the

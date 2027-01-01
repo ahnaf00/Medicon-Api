@@ -1,0 +1,912 @@
+{
+  "apiPrefix": "/api/v1",
+  "clinicTimeZone": "Asia/Dhaka",
+  "bookingFlow": {
+    "guestMe": {
+      "actor": "guest",
+      "method": "GET",
+      "path": "/user/me",
+      "body": null,
+      "status": 401,
+      "response": {
+        "message": "Unauthenticated."
+      }
+    },
+    "requestCode": {
+      "actor": "guest",
+      "method": "POST",
+      "path": "/auth/send-otp",
+      "body": {
+        "phone": "01811000001"
+      },
+      "status": 200,
+      "response": {
+        "message": "Demo mode: no SMS is sent. Use the demo code 123456.",
+        "demo": true
+      }
+    },
+    "newUser": {
+      "actor": "guest",
+      "method": "POST",
+      "path": "/auth/verify-otp",
+      "body": {
+        "phone": "01811000001",
+        "otp": "123456"
+      },
+      "status": 200,
+      "response": {
+        "isNewUser": true,
+        "registration_token": "<registration_token>"
+      }
+    },
+    "registration": {
+      "actor": "guest",
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "phone": "01811000001",
+        "registration_token": "<registration_token>",
+        "role": "patient",
+        "name": "Demo Patient"
+      },
+      "status": 201,
+      "response": {
+        "message": "User registered successfully.",
+        "access_token": "<access_token>",
+        "token_type": "Bearer",
+        "user": {
+          "id": 2,
+          "name": "Demo Patient",
+          "email": null,
+          "phone": "+8801811000001",
+          "role": "patient",
+          "status": "active"
+        }
+      }
+    },
+    "patientMe": {
+      "actor": "patient",
+      "method": "GET",
+      "path": "/user/me",
+      "body": null,
+      "status": 200,
+      "response": {
+        "data": {
+          "id": 2,
+          "name": "Demo Patient",
+          "email": null,
+          "phone": "+8801811000001",
+          "status": "active",
+          "role": "patient",
+          "doctorProfile": null,
+          "patientProfile": {
+            "id": 1,
+            "dateOfBirth": null,
+            "gender": null,
+            "bloodGroup": null,
+            "emergencyContact": null,
+            "address": null,
+            "weightKg": null,
+            "heightCm": null,
+            "allergies": null,
+            "chronicConditions": null
+          },
+          "avatarUrl": null,
+          "createdAt": "2027-01-03T02:00:00+00:00"
+        }
+      }
+    },
+    "directory": {
+      "actor": "patient",
+      "method": "GET",
+      "path": "/doctors?specialty=Cardiology&per_page=1",
+      "body": null,
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": 1,
+            "name": "Demo Doctor",
+            "role": "doctor",
+            "doctorProfile": {
+              "id": 1,
+              "specialty": "Cardiology",
+              "qualification": "MBBS",
+              "bmdcRegistrationNo": null,
+              "hospitalName": null,
+              "experience": "8",
+              "experienceYears": 8,
+              "consultationFee": 950,
+              "rating": 4.5,
+              "bio": null,
+              "verificationStatus": "verified",
+              "followUpFee": 0,
+              "isOnline": false
+            },
+            "avatarUrl": null
+          }
+        ],
+        "links": {
+          "first": "http://localhost/api/v1/doctors?page=1",
+          "last": "http://localhost/api/v1/doctors?page=1",
+          "prev": null,
+          "next": null
+        },
+        "meta": {
+          "current_page": 1,
+          "from": 1,
+          "last_page": 1,
+          "links": [
+            {
+              "url": null,
+              "label": "&laquo; Previous",
+              "page": null,
+              "active": false
+            },
+            {
+              "url": "http://localhost/api/v1/doctors?page=1",
+              "label": "1",
+              "page": 1,
+              "active": true
+            },
+            {
+              "url": null,
+              "label": "Next &raquo;",
+              "page": null,
+              "active": false
+            }
+          ],
+          "path": "http://localhost/api/v1/doctors",
+          "per_page": 1,
+          "to": 1,
+          "total": 1
+        }
+      }
+    },
+    "available": {
+      "actor": "patient",
+      "method": "GET",
+      "path": "/doctors/1/slots?date=2027-01-04",
+      "body": null,
+      "status": 200,
+      "response": {
+        "doctorId": 1,
+        "doctorName": "Demo Doctor",
+        "consultationFee": 950,
+        "date": "2027-01-04",
+        "slotDuration": 30,
+        "slots": [
+          {
+            "time": "09:00",
+            "datetime": "2027-01-04T03:00:00+00:00",
+            "available": true
+          },
+          {
+            "time": "09:30",
+            "datetime": "2027-01-04T03:30:00+00:00",
+            "available": true
+          },
+          {
+            "time": "10:00",
+            "datetime": "2027-01-04T04:00:00+00:00",
+            "available": true
+          },
+          {
+            "time": "10:30",
+            "datetime": "2027-01-04T04:30:00+00:00",
+            "available": true
+          },
+          {
+            "time": "11:00",
+            "datetime": "2027-01-04T05:00:00+00:00",
+            "available": true
+          },
+          {
+            "time": "11:30",
+            "datetime": "2027-01-04T05:30:00+00:00",
+            "available": true
+          },
+          {
+            "time": "12:00",
+            "datetime": "2027-01-04T06:00:00+00:00",
+            "available": true
+          },
+          {
+            "time": "12:30",
+            "datetime": "2027-01-04T06:30:00+00:00",
+            "available": true
+          },
+          {
+            "time": "13:00",
+            "datetime": "2027-01-04T07:00:00+00:00",
+            "available": true
+          },
+          {
+            "time": "13:30",
+            "datetime": "2027-01-04T07:30:00+00:00",
+            "available": true
+          },
+          {
+            "time": "14:00",
+            "datetime": "2027-01-04T08:00:00+00:00",
+            "available": true
+          },
+          {
+            "time": "14:30",
+            "datetime": "2027-01-04T08:30:00+00:00",
+            "available": true
+          },
+          {
+            "time": "15:00",
+            "datetime": "2027-01-04T09:00:00+00:00",
+            "available": true
+          },
+          {
+            "time": "15:30",
+            "datetime": "2027-01-04T09:30:00+00:00",
+            "available": true
+          },
+          {
+            "time": "16:00",
+            "datetime": "2027-01-04T10:00:00+00:00",
+            "available": true
+          },
+          {
+            "time": "16:30",
+            "datetime": "2027-01-04T10:30:00+00:00",
+            "available": true
+          }
+        ]
+      }
+    },
+    "book": {
+      "actor": "patient",
+      "method": "POST",
+      "path": "/appointments",
+      "body": {
+        "doctor_user_id": 1,
+        "appointment_datetime": "2027-01-04T03:00:00+00:00",
+        "format": "in_person"
+      },
+      "status": 201,
+      "response": {
+        "message": "Appointment booked successfully.",
+        "appointment": {
+          "patient_user_id": 2,
+          "doctor_user_id": 1,
+          "appointment_datetime": "2027-01-04T03:00:00.000000Z",
+          "format": "in_person",
+          "notes": null,
+          "status": "scheduled",
+          "updated_at": "2027-01-03T02:00:00.000000Z",
+          "created_at": "2027-01-03T02:00:00.000000Z",
+          "id": 1,
+          "doctor": {
+            "id": 1,
+            "name": "Demo Doctor",
+            "email": null,
+            "phone": "+8801711000001",
+            "email_verified_at": "2027-01-03T02:00:00.000000Z",
+            "status": "active",
+            "created_at": "2027-01-03T02:00:00.000000Z",
+            "updated_at": "2027-01-03T02:00:00.000000Z",
+            "avatar_url": null,
+            "deleted_at": null,
+            "purged_at": null,
+            "suspension_reason": null,
+            "suspended_at": null,
+            "suspended_by_user_id": null,
+            "doctor_profile": {
+              "id": 1,
+              "user_id": 1,
+              "specialty": "Cardiology",
+              "qualification": "MBBS",
+              "experience_years": 8,
+              "consultation_fee": "950.00",
+              "rating": "4.50",
+              "bio": null,
+              "verification_status": "verified",
+              "created_at": "2027-01-03T02:00:00.000000Z",
+              "updated_at": "2027-01-03T02:00:00.000000Z",
+              "follow_up_fee": 0,
+              "bmdc_registration_no": null,
+              "hospital_name": null,
+              "is_online": false,
+              "last_seen_at": null,
+              "rejection_reason": null,
+              "reviewed_by_user_id": null,
+              "reviewed_at": null
+            }
+          }
+        }
+      }
+    },
+    "slotConflict": {
+      "actor": "patient",
+      "method": "POST",
+      "path": "/appointments",
+      "body": {
+        "doctor_user_id": 1,
+        "appointment_datetime": "2027-01-04T03:00:00+00:00",
+        "format": "in_person"
+      },
+      "status": 422,
+      "response": {
+        "message": "That time is not an available slot for this doctor.",
+        "errors": {
+          "appointment_datetime": [
+            "That time is not an available slot for this doctor."
+          ]
+        }
+      }
+    },
+    "visits": {
+      "actor": "patient",
+      "method": "GET",
+      "path": "/appointments?when=upcoming",
+      "body": null,
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": 1,
+            "datetime": "2027-01-04T03:00:00+00:00",
+            "format": "in-person",
+            "status": "scheduled",
+            "notes": null,
+            "durationMinutes": null,
+            "startedAt": null,
+            "endedAt": null,
+            "hasSummary": false,
+            "doctor": {
+              "id": 1,
+              "name": "Demo Doctor",
+              "email": null,
+              "phone": "+8801711000001",
+              "status": "active",
+              "role": "doctor",
+              "doctorProfile": {
+                "id": 1,
+                "specialty": "Cardiology",
+                "qualification": "MBBS",
+                "bmdcRegistrationNo": null,
+                "hospitalName": null,
+                "experience": "8",
+                "experienceYears": 8,
+                "consultationFee": 950,
+                "rating": 4.5,
+                "bio": null,
+                "verificationStatus": "verified",
+                "followUpFee": 0,
+                "isOnline": false
+              },
+              "avatarUrl": null,
+              "createdAt": "2027-01-03T02:00:00+00:00"
+            },
+            "patient": {
+              "id": 2,
+              "name": "Demo Patient",
+              "email": null,
+              "phone": "+8801811000001",
+              "status": "active",
+              "role": "patient",
+              "patientProfile": {
+                "id": 1,
+                "dateOfBirth": null,
+                "gender": null,
+                "bloodGroup": null,
+                "emergencyContact": null,
+                "address": null,
+                "weightKg": null,
+                "heightCm": null,
+                "allergies": null,
+                "chronicConditions": null
+              },
+              "avatarUrl": null,
+              "createdAt": "2027-01-03T02:00:00+00:00"
+            },
+            "createdAt": "2027-01-03T02:00:00+00:00"
+          }
+        ],
+        "links": {
+          "first": "http://localhost/api/v1/appointments?page=1",
+          "last": "http://localhost/api/v1/appointments?page=1",
+          "prev": null,
+          "next": null
+        },
+        "meta": {
+          "current_page": 1,
+          "from": 1,
+          "last_page": 1,
+          "links": [
+            {
+              "url": null,
+              "label": "&laquo; Previous",
+              "page": null,
+              "active": false
+            },
+            {
+              "url": "http://localhost/api/v1/appointments?page=1",
+              "label": "1",
+              "page": 1,
+              "active": true
+            },
+            {
+              "url": null,
+              "label": "Next &raquo;",
+              "page": null,
+              "active": false
+            }
+          ],
+          "path": "http://localhost/api/v1/appointments",
+          "per_page": 20,
+          "to": 1,
+          "total": 1
+        }
+      }
+    },
+    "visitDetail": {
+      "actor": "patient",
+      "method": "GET",
+      "path": "/appointments/1",
+      "body": null,
+      "status": 200,
+      "response": {
+        "data": {
+          "id": 1,
+          "datetime": "2027-01-04T03:00:00+00:00",
+          "format": "in-person",
+          "status": "scheduled",
+          "notes": null,
+          "durationMinutes": null,
+          "startedAt": null,
+          "endedAt": null,
+          "hasSummary": false,
+          "doctor": {
+            "id": 1,
+            "name": "Demo Doctor",
+            "email": null,
+            "phone": "+8801711000001",
+            "status": "active",
+            "role": "doctor",
+            "doctorProfile": {
+              "id": 1,
+              "specialty": "Cardiology",
+              "qualification": "MBBS",
+              "bmdcRegistrationNo": null,
+              "hospitalName": null,
+              "experience": "8",
+              "experienceYears": 8,
+              "consultationFee": 950,
+              "rating": 4.5,
+              "bio": null,
+              "verificationStatus": "verified",
+              "followUpFee": 0,
+              "isOnline": false
+            },
+            "avatarUrl": null,
+            "createdAt": "2027-01-03T02:00:00+00:00"
+          },
+          "patient": {
+            "id": 2,
+            "name": "Demo Patient",
+            "email": null,
+            "phone": "+8801811000001",
+            "status": "active",
+            "role": "patient",
+            "patientProfile": {
+              "id": 1,
+              "dateOfBirth": null,
+              "gender": null,
+              "bloodGroup": null,
+              "emergencyContact": null,
+              "address": null,
+              "weightKg": null,
+              "heightCm": null,
+              "allergies": null,
+              "chronicConditions": null
+            },
+            "avatarUrl": null,
+            "createdAt": "2027-01-03T02:00:00+00:00"
+          },
+          "createdAt": "2027-01-03T02:00:00+00:00"
+        }
+      }
+    },
+    "tooEarly": {
+      "actor": "doctor",
+      "method": "PATCH",
+      "path": "/appointments/1/status",
+      "body": {
+        "status": "in_progress"
+      },
+      "status": 409,
+      "response": {
+        "message": "This visit is at 9:00 AM. It can be started from 8:45 AM."
+      }
+    },
+    "start": {
+      "actor": "doctor",
+      "method": "PATCH",
+      "path": "/appointments/1/status",
+      "body": {
+        "status": "in_progress"
+      },
+      "status": 200,
+      "response": {
+        "message": "Appointment status updated.",
+        "appointment": {
+          "id": 1,
+          "datetime": "2027-01-04T03:00:00+00:00",
+          "format": "in-person",
+          "status": "in_progress",
+          "notes": null,
+          "durationMinutes": null,
+          "startedAt": "2027-01-04T03:00:00+00:00",
+          "endedAt": null,
+          "doctor": {
+            "id": 1,
+            "name": "Demo Doctor",
+            "email": null,
+            "phone": "+8801711000001",
+            "status": "active",
+            "role": "doctor",
+            "doctorProfile": {
+              "id": 1,
+              "specialty": "Cardiology",
+              "qualification": "MBBS",
+              "bmdcRegistrationNo": null,
+              "hospitalName": null,
+              "experience": "8",
+              "experienceYears": 8,
+              "consultationFee": 950,
+              "rating": 4.5,
+              "bio": null,
+              "verificationStatus": "verified",
+              "rejectionReason": null,
+              "followUpFee": 0,
+              "isOnline": false
+            },
+            "avatarUrl": null,
+            "createdAt": "2027-01-03T02:00:00+00:00"
+          },
+          "patient": {
+            "id": 2,
+            "name": "Demo Patient",
+            "email": null,
+            "phone": "+8801811000001",
+            "status": "active",
+            "role": "patient",
+            "patientProfile": {
+              "id": 1,
+              "dateOfBirth": null,
+              "gender": null,
+              "bloodGroup": null,
+              "emergencyContact": null,
+              "address": null,
+              "weightKg": null,
+              "heightCm": null,
+              "allergies": null,
+              "chronicConditions": null
+            },
+            "avatarUrl": null,
+            "createdAt": "2027-01-03T02:00:00+00:00"
+          },
+          "createdAt": "2027-01-03T02:00:00+00:00"
+        }
+      }
+    },
+    "draft": {
+      "actor": "doctor",
+      "method": "PUT",
+      "path": "/consultations/1/summary",
+      "body": {
+        "chief_complaint": "Demo visit",
+        "advice": "Example only"
+      },
+      "status": 201,
+      "response": {
+        "appointment": {
+          "id": 1,
+          "datetime": "2027-01-04T03:00:00+00:00",
+          "status": "in_progress",
+          "durationMinutes": null
+        },
+        "doctor": {
+          "id": 1,
+          "name": "Demo Doctor",
+          "specialty": "Cardiology",
+          "avatarUrl": null
+        },
+        "summary": {
+          "id": 1,
+          "appointmentId": 1,
+          "chiefComplaint": "Demo visit",
+          "findings": null,
+          "advice": "Example only",
+          "redFlags": [],
+          "source": "doctor_note",
+          "publishedAt": null,
+          "createdAt": "2027-01-04T03:00:00+00:00",
+          "updatedAt": "2027-01-04T03:00:00+00:00"
+        }
+      }
+    },
+    "hidden": {
+      "actor": "patient",
+      "method": "GET",
+      "path": "/consultations/1/summary",
+      "body": null,
+      "status": 200,
+      "response": {
+        "appointment": {
+          "id": 1,
+          "datetime": "2027-01-04T03:00:00+00:00",
+          "status": "in_progress",
+          "durationMinutes": null
+        },
+        "doctor": {
+          "id": 1,
+          "name": "Demo Doctor",
+          "specialty": "Cardiology",
+          "avatarUrl": null
+        },
+        "summary": null,
+        "chatSessionId": null
+      }
+    },
+    "finish": {
+      "actor": "doctor",
+      "method": "PATCH",
+      "path": "/appointments/1/status",
+      "body": {
+        "status": "completed"
+      },
+      "status": 200,
+      "response": {
+        "message": "Appointment status updated.",
+        "appointment": {
+          "id": 1,
+          "datetime": "2027-01-04T03:00:00+00:00",
+          "format": "in-person",
+          "status": "completed",
+          "notes": null,
+          "durationMinutes": 20,
+          "startedAt": "2027-01-04T03:00:00+00:00",
+          "endedAt": "2027-01-04T03:20:00+00:00",
+          "doctor": {
+            "id": 1,
+            "name": "Demo Doctor",
+            "email": null,
+            "phone": "+8801711000001",
+            "status": "active",
+            "role": "doctor",
+            "doctorProfile": {
+              "id": 1,
+              "specialty": "Cardiology",
+              "qualification": "MBBS",
+              "bmdcRegistrationNo": null,
+              "hospitalName": null,
+              "experience": "8",
+              "experienceYears": 8,
+              "consultationFee": 950,
+              "rating": 4.5,
+              "bio": null,
+              "verificationStatus": "verified",
+              "rejectionReason": null,
+              "followUpFee": 0,
+              "isOnline": false
+            },
+            "avatarUrl": null,
+            "createdAt": "2027-01-03T02:00:00+00:00"
+          },
+          "patient": {
+            "id": 2,
+            "name": "Demo Patient",
+            "email": null,
+            "phone": "+8801811000001",
+            "status": "active",
+            "role": "patient",
+            "patientProfile": {
+              "id": 1,
+              "dateOfBirth": null,
+              "gender": null,
+              "bloodGroup": null,
+              "emergencyContact": null,
+              "address": null,
+              "weightKg": null,
+              "heightCm": null,
+              "allergies": null,
+              "chronicConditions": null
+            },
+            "avatarUrl": null,
+            "createdAt": "2027-01-03T02:00:00+00:00"
+          },
+          "createdAt": "2027-01-03T02:00:00+00:00"
+        }
+      }
+    },
+    "publish": {
+      "actor": "doctor",
+      "method": "PUT",
+      "path": "/consultations/1/summary",
+      "body": {
+        "chief_complaint": "Demo visit",
+        "advice": "Example only",
+        "publish": true
+      },
+      "status": 200,
+      "response": {
+        "appointment": {
+          "id": 1,
+          "datetime": "2027-01-04T03:00:00+00:00",
+          "status": "completed",
+          "durationMinutes": 20
+        },
+        "doctor": {
+          "id": 1,
+          "name": "Demo Doctor",
+          "specialty": "Cardiology",
+          "avatarUrl": null
+        },
+        "summary": {
+          "id": 1,
+          "appointmentId": 1,
+          "chiefComplaint": "Demo visit",
+          "findings": null,
+          "advice": "Example only",
+          "redFlags": [],
+          "source": "doctor_note",
+          "publishedAt": "2027-01-04T03:20:00+00:00",
+          "createdAt": "2027-01-04T03:00:00+00:00",
+          "updatedAt": "2027-01-04T03:20:00+00:00"
+        }
+      }
+    },
+    "published": {
+      "actor": "patient",
+      "method": "GET",
+      "path": "/consultations/1/summary",
+      "body": null,
+      "status": 200,
+      "response": {
+        "appointment": {
+          "id": 1,
+          "datetime": "2027-01-04T03:00:00+00:00",
+          "status": "completed",
+          "durationMinutes": 20
+        },
+        "doctor": {
+          "id": 1,
+          "name": "Demo Doctor",
+          "specialty": "Cardiology",
+          "avatarUrl": null
+        },
+        "summary": {
+          "id": 1,
+          "appointmentId": 1,
+          "chiefComplaint": "Demo visit",
+          "findings": null,
+          "advice": "Example only",
+          "redFlags": [],
+          "source": "doctor_note",
+          "publishedAt": "2027-01-04T03:20:00+00:00",
+          "createdAt": "2027-01-04T03:00:00+00:00",
+          "updatedAt": "2027-01-04T03:20:00+00:00"
+        },
+        "chatSessionId": null
+      }
+    },
+    "inbox": {
+      "actor": "patient",
+      "method": "GET",
+      "path": "/notifications",
+      "body": null,
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "38cd050a-223b-4cbd-a933-1106ba173aa0",
+            "kind": "summary_shared",
+            "title": "Your visit summary is ready",
+            "body": "Demo Doctor shared the summary of your visit.",
+            "target": {
+              "appointment_id": 1
+            },
+            "readAt": null,
+            "createdAt": "2027-01-04T03:20:00+00:00"
+          }
+        ],
+        "meta": {
+          "current_page": 1,
+          "last_page": 1,
+          "unread_count": 1
+        }
+      }
+    }
+  },
+  "alternateAuth": {
+    "existingUser": {
+      "actor": "guest",
+      "method": "POST",
+      "path": "/auth/verify-otp",
+      "body": {
+        "phone": "01711000001",
+        "otp": "123456"
+      },
+      "status": 200,
+      "response": {
+        "isNewUser": false,
+        "access_token": "<access_token>",
+        "token_type": "Bearer",
+        "user": {
+          "id": 1,
+          "role": "doctor",
+          "status": "pending"
+        }
+      }
+    },
+    "pendingDoctor": {
+      "actor": "doctor",
+      "method": "GET",
+      "path": "/user/me",
+      "body": null,
+      "status": 200,
+      "response": {
+        "data": {
+          "id": 1,
+          "name": "Demo Doctor",
+          "email": null,
+          "phone": "+8801711000001",
+          "status": "pending",
+          "role": "doctor",
+          "doctorProfile": {
+            "id": 1,
+            "specialty": "Cardiology",
+            "qualification": "MBBS",
+            "bmdcRegistrationNo": null,
+            "hospitalName": null,
+            "experience": "8",
+            "experienceYears": 8,
+            "consultationFee": 950,
+            "rating": 4.5,
+            "bio": null,
+            "verificationStatus": "pending",
+            "rejectionReason": null,
+            "followUpFee": 0,
+            "isOnline": false
+          },
+          "patientProfile": null,
+          "avatarUrl": null,
+          "createdAt": "2027-01-03T02:00:00+00:00"
+        }
+      }
+    },
+    "pendingBlocked": {
+      "actor": "doctor",
+      "method": "GET",
+      "path": "/doctor/dashboard",
+      "body": null,
+      "status": 403,
+      "response": {
+        "message": "Your doctor account has not been verified yet."
+      }
+    },
+    "restoreOffer": {
+      "actor": "guest",
+      "method": "POST",
+      "path": "/auth/verify-otp",
+      "body": {
+        "phone": "01711000001",
+        "otp": "123456"
+      },
+      "status": 200,
+      "response": {
+        "isNewUser": false,
+        "accountDeleted": true,
+        "purgeAt": "2027-02-02T02:00:00+00:00",
+        "restore_token": "<restore_token>"
+      }
+    }
+  }
+}

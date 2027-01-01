@@ -1,0 +1,14 @@
+.*
+!.gitignore
+**/.env*
+auth.json
+vendor
+node_modules
+docs
+tools
+public/storage
+public/hot
+database/*.sqlite*
+bootstrap/cache/*.php
+storage/**
+!storage/**/.gitignore

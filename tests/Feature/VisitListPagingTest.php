@@ -34,6 +34,20 @@ function h3VisitIds($response): array
 }
 
 describe('list', function () {
+    it('filters upcoming video consultations before pagination and keeps them private', function () {
+        h3Visit($this->patient, $this->doctor, '2026-10-10 04:00:00')->update(['format' => 'in_person']);
+        h3Visit(makePatient(), $this->doctor, '2026-10-10 04:30:00');
+        h3Visit($this->patient, $this->doctor, '2026-10-10 05:00:00', 'completed');
+        $live = h3Visit($this->patient, $this->doctor, '2026-10-10 05:45:00', 'in_progress');
+        $next = h3Visit($this->patient, $this->doctor, '2026-10-11 04:00:00');
+
+        $url = '/api/v1/appointments?when=upcoming&format=video&per_page=1';
+        $this->actingAs($this->patient, 'sanctum')->getJson($url)
+            ->assertOk()->assertJsonPath('meta.total', 2)->assertJsonPath('data.0.id', $live->id);
+        $this->getJson($url.'&page=2')->assertOk()->assertJsonPath('data.0.id', $next->id);
+        $this->getJson('/api/v1/appointments?format=invalid')->assertUnprocessable();
+    });
+
     it('sends 20 visits per page, newest first', function () {
         foreach (range(1, 25) as $day) {
             h3Visit($this->patient, $this->doctor, sprintf('2026-09-%02d 04:00:00', $day), 'completed');
